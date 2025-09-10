@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+
+  auth-db:
+    image: mongo:6.0
+    container_name: auth_db
+    restart: always
+    command: ["--bind_ip_all"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+      MONGO_INITDB_DATABASE: authdb
+      DATABASE_URL: ${DATABASE_URL}
+      PORT: ${PORT}
+      NATS_SERVICE: ${NATS_SERVICE}
+      NATS_SERVERS: ${NATS_SERVERS}
+
+      JWT_SECRET: ${JWT_SECRET}
+
+    ports:
+      - "27017:27017"
+    volumes:
+      - auth_db_data:/data/db
+      - ./init-mongo:/docker-entrypoint-initdb.d
+    networks:
+      - app-network
+  
+  nats:
+    image: nats
+    container_name: nats_server
+    ports:
+      - "4222:4222"
+    networks:
+      - app-network
+
+
+volumes:
+  auth_db_data:
+
+
+networks:
+  app-network:
+    driver: bridge
+
+
+
+
+
+
+
+
+
+
+
+      
